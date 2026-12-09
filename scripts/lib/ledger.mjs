@@ -1,7 +1,7 @@
 // The feedback ledger check (docs/process/how-we-work.md, "Feedback ledger"). Pure: no file access.
 //
-// A ledger (docs/changes/feedback/*.md) is a Markdown table, one row per item Guilly raised:
-//   | H-01 | "Guilly's words" | what was settled | CR-059 |
+// A ledger (docs/changes/feedback/*.md) is a Markdown table, one row per item the owner raised:
+//   | H-01 | "the owner's words" | what was settled | CR-059 |
 // The first cell is the item id (letters, a dash, digits); the last cell names the CR(s) that carry it,
 // or "none" / "—" / "-" for an item that needs no change. Every item mapped to a CR must appear, as
 // **H-01**, in a numbered line of that CR's `## Checklist`.

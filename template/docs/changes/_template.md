@@ -1,17 +1,17 @@
 # CR-NNN Short title, as it reads in the backlog
 
 **Source:** who asked and when ({{OWNER}}, 14 November 2026), or the question it answers (Q-NNN).
-**Stories:** US-x.y, US-x.y  **Screens:** C1, P6  **Builds on:** CR-NNN (or none; list every CR whose work this one needs, the build order is picked from it)
+**Stories:** US-x.y, US-x.y  **Screens:** (the screen codes from the UX flows, if any)  **Builds on:** CR-NNN (or none; list every CR whose work this one needs, the build order is picked from it)
 
 ## Why
 
-The problem in a few sentences, in the family's or the parent's terms. What happens today and why it isn't right.
+The problem in a few sentences, in the user's terms. What happens today and why it isn't right.
 
 ## Checklist
 
 Every line is a requirement. Build each exactly as written. If one can't be built as written, don't build something else in its place: mark this CR `[!]` with a **Decision** in `docs/build/questions.md`. The progress entry repeats this list and says, for each line, where it was done (file and test).
 
-1. **H-01** One visible or measurable thing, with its numbers and token names. Quote {{OWNER}}'s words for anything about animation, motion or layout. Cite the ledger item (`docs/changes/feedback/`) in bold; `npm run check-ledger` checks that every ledger item is here.
+1. **H-01** One visible or measurable thing, with its numbers and the names the code uses. Quote {{OWNER}}'s words for anything about animation, motion or layout. Cite the ledger item (`docs/changes/feedback/`) in bold; `npm run check-ledger` checks that every ledger item is here.
 2. **H-02** Never "as in the prototype" or "see CR-NNN" alone: say what it is.
 3. **H-03** A look or behaviour copied from a prototype or a sample points at the exact element or file (screen, function, class, or sample input and expected output) and gives the numbers, not a description.
 

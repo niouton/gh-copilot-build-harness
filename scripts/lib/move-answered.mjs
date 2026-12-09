@@ -32,6 +32,6 @@ export function moveAnswered(text, crs) {
     else archive.push({ section: b.section, text: b.text });
   }
   const head = [];
-  for (const l of lines) { head.push(l); if (l.startsWith('## Needs Guilly')) break; }
+  for (const l of lines) { head.push(l); if (l.startsWith('## Needs ')) break; }
   return { kept: `${head.join('\n')}\n\n${keep.join('\n')}\n`, byCr, archive };
 }

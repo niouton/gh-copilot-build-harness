@@ -1,6 +1,6 @@
 # GitHub Copilot build harness
 
-The docs-first way of building that started in Hello Inchy, set up for GitHub Copilot: user stories first, change requests with numbered checklists, word-for-word feedback ledgers, a backlog the agent builds on its own, and questions recorded instead of waiting. The Claude Code version is `niouton/claude-build-harness`; the docs and the checker scripts are the same, the agent wiring differs.
+A docs-first way of building, set up for GitHub Copilot: user stories first, change requests with numbered checklists, word-for-word feedback ledgers, a backlog the agent builds on its own, and questions recorded instead of waiting. The Claude Code version is `niouton/claude-build-harness`; the docs and the checker scripts are the same, the agent wiring differs.
 
 ## What's in it
 

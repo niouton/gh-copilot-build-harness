@@ -25,12 +25,12 @@ test('nextBundle picks the first open bundle and knows the last', () => {
   assert.equal(nextBundle(all).last, true);
   assert.equal(nextBundle(parseBundles(cr.replaceAll('- [ ]', '- [x]'))), null);
 });
-test('bundlePrompt tells a middle bundle to stop without committing and the last to commit', () => {
+test('bundlePrompt tells a middle bundle to commit and stop, and the last to finish the CR', () => {
   const mid = bundlePrompt('CR-9', nextBundle(parseBundles(cr)));
   assert.match(mid, /Task bundle 2 of 3/);
-  assert.match(mid, /Do not commit/);
-  assert.match(mid, /handoff\.md/);
+  assert.match(mid, /then stop/);
+  assert.match(mid, /task bundle <n>/);
   const last = bundlePrompt('CR-9', nextBundle(parseBundles(cr.replace('- [ ] **Task bundle 2', '- [x] **Task bundle 2'))));
   assert.match(last, /LAST bundle/);
-  assert.match(last, /commit once for the whole CR/);
+  assert.match(last, /definition of done from AGENTS\.md/);
 });
