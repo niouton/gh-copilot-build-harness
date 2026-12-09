@@ -20,8 +20,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # The harness scripts (scripts/ links into node_modules/gh-copilot-build-harness). A private harness repo
-      # needs a token: add a secret HARNESS_TOKEN (read access to it) in the repo's "copilot" environment.
+      # npm ci installs the project's packages. If scripts/ links into node_modules/gh-copilot-build-harness (the kit
+      # was installed from GitHub), the private harness repo needs a token: add a secret HARNESS_TOKEN (read access to
+      # it) in the repo's "copilot" environment. With the scripts copied into the repo (zip install), skip that.
       - run: |
           if [ -n "${HARNESS_TOKEN:-}" ]; then git config --global url."https://x-access-token:${HARNESS_TOKEN}@github.com/".insteadOf "https://github.com/"; fi
           npm ci

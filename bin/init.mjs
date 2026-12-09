@@ -4,14 +4,18 @@
 //   npm i -D github:niouton/gh-copilot-build-harness
 //   npx harness-init "Project Name" [--owner Guilly] [--github owner/repo]
 //
+// Or, without access to the harness repo, from an unzipped copy of it:
+//   node /path/to/gh-copilot-build-harness/bin/init.mjs "Project Name" [--owner Guilly] [--github owner/repo]
+//
 // - copies the starter files from template/ (AGENTS.md, .github/ with Copilot's instructions, the builder and
 //   change agents, the setup steps and issue templates, and docs/), filling in the project name and owner, and never
 //   overwriting a file that is already there;
 // - links scripts/ to node_modules/gh-copilot-build-harness/scripts, so `node scripts/...` and
-//   the agents' commands work, and `npm update gh-copilot-build-harness` updates them;
+//   the agents' commands work, and `npm update gh-copilot-build-harness` updates them (run from an
+//   unzipped copy, it copies the scripts into scripts/ instead);
 // - adds the "harness" block and the harness npm scripts to package.json, and the build lines to .gitignore.
 // Every {{...}} left in the copied files is a fill-in: grep -rn '{{' --include='*.md' .
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, symlinkSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, symlinkSync, appendFileSync, cpSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +24,7 @@ const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? 
 const owner = opt('--owner', 'Guilly');
 const github = opt('--github', '');
 const name = args[0];
-if (!name) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 13).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(1); }
+if (!name) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 16).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(1); }
 
 const kit = join(dirname(fileURLToPath(import.meta.url)), '..');
 const root = process.cwd();
@@ -38,10 +42,18 @@ for (const src of walk(join(kit, 'template'))) {
   copied.push(rel);
 }
 
-if (!existsSync(join(root, 'scripts'))) {
+// Installed from npm or GitHub (the kit is inside node_modules): link scripts/ to it, so `npm update` updates them.
+// Run from an unzipped copy (no access to the harness repo): copy the scripts into the repo instead.
+const installed = kit.split(/[\\/]/).includes('node_modules');
+if (existsSync(join(root, 'scripts'))) {
+  console.log('scripts/ already exists: left alone.');
+} else if (installed) {
   symlinkSync('node_modules/gh-copilot-build-harness/scripts', join(root, 'scripts'));
   console.log('Linked scripts/ to node_modules/gh-copilot-build-harness/scripts.');
-} else console.log('scripts/ already exists: left alone (the harness expects it to link to node_modules/gh-copilot-build-harness/scripts).');
+} else {
+  cpSync(join(kit, 'scripts'), join(root, 'scripts'), { recursive: true });
+  console.log(`Copied the harness scripts into scripts/ (from ${kit}).`);
+}
 
 const pkgPath = join(root, 'package.json');
 const pkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, 'utf8')) : { name: root.split('/').pop(), private: true };
@@ -53,6 +65,11 @@ pkg.scripts = {
   'repo-map': 'node scripts/symbol-index.mjs',
   ...(pkg.scripts || {}),
 };
+if (!installed) {
+  // The symbol index (scripts/symbol-index.mjs, scripts/find.mjs) needs TypeScript 6; the other scripts need nothing.
+  pkg.devDependencies = { typescript: '~6.0.3', ...(pkg.devDependencies || {}) };
+  pkg.harness.version = JSON.parse(readFileSync(join(kit, 'package.json'), 'utf8')).version;
+}
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 
 const gi = join(root, '.gitignore');
