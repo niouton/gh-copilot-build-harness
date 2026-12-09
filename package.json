@@ -1,0 +1,12 @@
+{
+  "name": "gh-copilot-build-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared build harness for GitHub Copilot: the docs-first process, a builder and a change agent, starter docs and the tool-neutral checker scripts.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "harness-init": "bin/init.mjs" },
+  "files": ["bin", "scripts", "template"],
+  "scripts": { "test": "node --test scripts/tests/*.test.mjs" },
+  "dependencies": { "typescript": "~6.0.3" }
+}

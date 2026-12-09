@@ -1,0 +1,30 @@
+# Prepares the Copilot cloud agent's environment before it starts work. Must be on the default branch,
+# and the job must be called copilot-setup-steps.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The harness scripts (scripts/ links into node_modules/gh-copilot-build-harness). A private harness repo
+      # needs a token: add a secret HARNESS_TOKEN (read access to it) in the repo's "copilot" environment.
+      - run: |
+          if [ -n "${HARNESS_TOKEN:-}" ]; then git config --global url."https://x-access-token:${HARNESS_TOKEN}@github.com/".insteadOf "https://github.com/"; fi
+          npm ci
+        env:
+          HARNESS_TOKEN: ${{ secrets.HARNESS_TOKEN }}
+      # FILL IN: the stack's own setup (toolchains, dependencies) so the builder can run the definition of done.
